@@ -19,9 +19,10 @@ public sealed class SonarrOpenApiClientUtil : ISonarrOpenApiClientUtil
 
     public SonarrOpenApiClientUtil(ISonarrOpenApiHttpClient httpClientUtil, IConfiguration _)
     {
-        _client = new AsyncSingleton<SonarrOpenApiClient>(async token =>
+        _client = new AsyncSingleton<SonarrOpenApiClient>(httpClientUtil, static async (state, token) =>
         {
-            HttpClient httpClient = await httpClientUtil.Get(token).NoSync();
+            var clientProvider = (ISonarrOpenApiHttpClient)state;
+            HttpClient httpClient = await clientProvider.Get(token).NoSync();
 
             var requestAdapter = new HttpClientRequestAdapter(new AnonymousAuthenticationProvider(), httpClient: httpClient)
             {
