@@ -15,6 +15,7 @@ namespace Soenneker.Sonarr.OpenApiClientUtil;
 /// <inheritdoc cref="ISonarrOpenApiClientUtil" />
 public sealed class SonarrOpenApiClientUtil : ISonarrOpenApiClientUtil
 {
+    private static readonly AnonymousAuthenticationProvider _authenticationProvider = new();
     private readonly AsyncSingleton<SonarrOpenApiClient> _client;
 
     public SonarrOpenApiClientUtil(ISonarrOpenApiHttpClient httpClientUtil, IConfiguration _)
@@ -24,7 +25,7 @@ public sealed class SonarrOpenApiClientUtil : ISonarrOpenApiClientUtil
             var clientProvider = (ISonarrOpenApiHttpClient)state;
             HttpClient httpClient = await clientProvider.Get(token).NoSync();
 
-            var requestAdapter = new HttpClientRequestAdapter(new AnonymousAuthenticationProvider(), httpClient: httpClient)
+            var requestAdapter = new HttpClientRequestAdapter(_authenticationProvider, httpClient: httpClient)
             {
                 BaseUrl = httpClient.BaseAddress!.ToString().TrimEnd('/')
             };
